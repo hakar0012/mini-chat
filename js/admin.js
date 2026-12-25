@@ -98,12 +98,18 @@
           <h3>${escapeHtml(user.name || 'Unknown')} ${isMe ? '<span class="badge-you">(You)</span>' : ''} ${isBanned ? '<span class="badge-banned">BANNED</span>' : ''}</h3>
           <p>${escapeHtml(uid)}</p>
         </div>
-        <div>
-          ${isMe ? '' : (isBanned 
-            ? `<button class="btn-action btn-success" onclick="unbanUser('${escapeHtml(uid)}')">Unban</button>` 
-            : `<button class="btn-action btn-danger" onclick="banUser('${escapeHtml(uid)}')">Ban</button>`)}
-        </div>
+        <div class="item-actions"></div>
       `;
+      if (!isMe) {
+        const button = document.createElement('button');
+        button.className = 'btn-action ' + (isBanned ? 'btn-success' : 'btn-danger');
+        button.textContent = isBanned ? 'Unban' : 'Ban';
+        button.addEventListener('click', () => {
+          if (isBanned) window.unbanUser(uid);
+          else window.banUser(uid);
+        });
+        div.querySelector('.item-actions').appendChild(button);
+      }
       list.appendChild(div);
     });
   }
@@ -155,8 +161,12 @@
           <h3># ${escapeHtml(id)}</h3>
           <p>${msgCount} messages</p>
         </div>
-        <button class="btn-action btn-warning" onclick="wipeRoom('${escapeHtml(id)}')">Wipe Room</button>
       `;
+      const button = document.createElement('button');
+      button.className = 'btn-action btn-warning';
+      button.textContent = 'Wipe Room';
+      button.addEventListener('click', () => window.wipeRoom(id));
+      div.appendChild(button);
       list.appendChild(div);
     });
   }
