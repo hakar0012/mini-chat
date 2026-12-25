@@ -118,6 +118,7 @@
       }
       updatePreview();
     } else {
+      try { nameInput.value = (sessionStorage.getItem('pendingProfileName') || '').slice(0, 20); } catch (_) {}
       updatePreview();
     }
   });
@@ -130,6 +131,11 @@
     const name = nameInput.value.trim();
     if (!name) {
       nameError.textContent = 'Name cannot be empty.';
+      nameError.style.display = 'block';
+      return;
+    }
+    if (/[.#$\[\]\/\x00-\x1f\x7f]/.test(name) || name.length > 20) {
+      nameError.textContent = 'Choose a name of 3–20 characters without database path characters.';
       nameError.style.display = 'block';
       return;
     }
@@ -160,25 +166,27 @@
         return;
       }
 
-      // Release previous username if changed
-      if (currentProfile && currentProfile.name) {
+      const updates = {};
+      // Release only our own old claim, atomically with the new claim.
+      if (currentProfile && typeof currentProfile.name === 'string') {
         const oldLowerName = currentProfile.name.toLowerCase();
-        if (oldLowerName !== lowerName) {
-          await db.ref('usernames/' + oldLowerName).remove();
+        if (oldLowerName !== lowerName && !/[.#$\[\]\/\x00-\x1f\x7f]/.test(oldLowerName)) {
+          const oldClaim = await db.ref('usernames/' + oldLowerName).once('value');
+          if (oldClaim.child('uid').val() === uid) updates['usernames/' + oldLowerName] = null;
         }
       }
-
-      const updates = {};
       updates['users/' + uid] = {
         name: name,
         avatarType: type,
         avatarValue: value,
+        createdAt: currentProfile?.createdAt || firebase.database.ServerValue.TIMESTAMP,
         updatedAt: firebase.database.ServerValue.TIMESTAMP
       };
       updates['usernames/' + lowerName] = { uid: uid };
 
       await db.ref().update(updates);
 
+      try { sessionStorage.removeItem('pendingProfileName'); } catch (_) {}
       localStorage.setItem('chat_name', name);
       window.location.href = 'index.html';
 
