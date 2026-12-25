@@ -167,6 +167,22 @@ main#messages {
   box-sizing: border-box;
 }
 
+/* Calendar date separators */
+.date-separator {
+  flex-shrink: 0;
+  align-self: center;
+  max-width: 100%;
+  padding: 4px 12px;
+  margin: 4px 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
 /* Empty State Hero */
 .empty-hero {
   text-align: center;
