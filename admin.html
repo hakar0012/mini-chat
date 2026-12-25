@@ -53,6 +53,19 @@
     </div>
   </div>
 
+  <dialog id="adminReauth" style="width:min(90vw,380px);padding:24px;border:1px solid var(--border-medium);border-radius:14px;background:var(--bg-card);color:var(--text-main);margin:auto;">
+    <form id="adminReauthForm">
+      <h2 style="font-size:18px;margin-bottom:10px;">Confirm administrator access</h2>
+      <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">Re-enter your account password to authorize this action.</p>
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" required style="display:block;width:100%;margin:8px 0 16px;padding:10px;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-medium);border-radius:6px;">
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="cancelAdminReauth" type="button" class="btn-action">Cancel</button>
+        <button type="submit" class="btn-action btn-success">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Firebase SDKs (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -60,6 +73,6 @@
 
   <!-- App Scripts -->
   <script src="js/firebase-init.js?v=5"></script>
-  <script src="js/admin.js?v=6"></script>
+  <script src="js/admin.js?v=7"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
   const forceLogoutBtn = document.getElementById('forceLogout');
   
   let currentMode = 'login';
+  let submitting = false;
 
   window.switchMode = function(mode) {
     currentMode = mode;
@@ -32,12 +33,13 @@
     const password = document.getElementById('password').value;
     const remember = document.getElementById('rememberMe').checked;
 
-    if (!rawUsername || !password) return;
+    if (submitting || !rawUsername || !password) return;
     
     // Clean username (lowercase, no spaces)
     const cleanUsername = rawUsername.toLowerCase().replace(/\s+/g, '');
     const fakeEmail = cleanUsername + DOMAIN;
 
+    submitting = true;
     submitBtn.disabled = true;
     submitBtn.textContent = 'Please wait...';
 
@@ -67,16 +69,8 @@
       // 4. Success! Redirect to profile (if new) or chat
       const profileSnap = await db.ref('users/' + uid).once('value');
       if (!profileSnap.exists()) {
-        // Save initial profile
-        await db.ref('users/' + uid).set({
-          name: rawUsername,
-          avatarType: 'initials',
-          avatarValue: '#2563eb',
-          createdAt: firebase.database.ServerValue.TIMESTAMP
-        });
-        // Claim the lowercase username
-        await db.ref('usernames/' + cleanUsername).set({ uid: uid });
-        
+        // Complete profile and unique name together in the profile editor.
+        try { sessionStorage.setItem('pendingProfileName', rawUsername); } catch (_) {}
         window.location.href = 'profile.html';
       } else {
         window.location.href = 'index.html';
@@ -98,6 +92,7 @@
       
       showError(friendlyError);
     } finally {
+      submitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = currentMode === 'login' ? 'Login' : 'Create Account';
     }
@@ -105,7 +100,7 @@
 
   // Auto-redirect if already logged in and not banned
   auth.onAuthStateChanged(async (user) => {
-    if (user && !user.isAnonymous) {
+    if (!submitting && user && !user.isAnonymous) {
       const banSnap = await db.ref('bannedUsers/' + user.uid).once('value');
       if (banSnap.exists() && banSnap.val() === true) {
         auth.signOut();

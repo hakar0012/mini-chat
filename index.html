@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>Mini Group Chat</title>
   <link rel="stylesheet" href="css/base.css?v=18" />
   <link rel="stylesheet" href="css/chat.css?v=19" />
+  <link rel="stylesheet" href="css/workspace.css?v=1" />
 </head>
 <body class="chat-page">
   <!-- Header Bar (Full Width) -->
@@ -139,22 +140,54 @@
     </div>
   </div>
 
-  <!-- Room Switcher Drawer -->
-  <div id="roomPanelOverlay" class="room-panel-overlay" onclick="closeRoomPanel()"></div>
-  <div id="roomPanel" class="room-panel">
+  <!-- Room navigation: persistent on desktop, drawer on mobile -->
+  <div id="roomPanelOverlay" class="room-panel-overlay"></div>
+  <aside id="roomPanel" class="room-panel" aria-label="Chat rooms">
     <div class="room-panel-header">
-      <h3>💬 Chat Rooms</h3>
-      <button class="close-modal" onclick="closeRoomPanel()">×</button>
+      <h3>Mini Chat</h3>
+      <button type="button" id="closeRooms" class="close-modal" aria-label="Close rooms">×</button>
     </div>
-    <div class="room-panel-content">
-      <input type="text" id="newRoomInput" class="room-panel-input" placeholder="New room name..." onkeydown="if(event.key==='Enter') joinNewRoom()" />
-      <button class="room-panel-btn" onclick="joinNewRoom()">Join / Create Room</button>
-      <div class="room-panel-section">
-        <div class="room-panel-section-label" style="font-size: 11px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">Recent Rooms</div>
-        <div id="roomPanelList"></div>
-      </div>
+    <div class="room-panel-content workspace-rooms">
+      <label for="newRoomInput" class="workspace-label">Join or create a room</label>
+      <form id="roomCreateForm">
+        <input type="text" id="newRoomInput" class="room-panel-input" placeholder="Room name" maxlength="64" required autocomplete="off" />
+        <div class="workspace-create-actions">
+          <button type="submit" class="room-panel-btn" id="joinPublic">Public</button>
+          <button type="button" class="room-panel-btn workspace-secondary" id="createPrivate">Private</button>
+        </div>
+      </form>
+
+      <div id="roomStatus" class="workspace-status" role="status"></div>
+      <section class="workspace-room-section">
+        <h4>Public rooms</h4>
+        <div id="publicRoomList"></div>
+        <!-- Kept for compatibility with the existing chat script. -->
+        <div id="roomPanelList" hidden></div>
+      </section>
+      <section class="workspace-room-section">
+        <div class="workspace-section-heading">
+          <h4>Private rooms</h4>
+          <button type="button" class="workspace-icon" id="refreshPrivate" title="Refresh invitations" aria-label="Refresh invitations">↻</button>
+        </div>
+        <div id="privateRoomList"><p class="workspace-hint">Loading rooms…</p></div>
+      </section>
+      <section class="workspace-room-section" id="managePrivateRoom" hidden>
+        <h4>Manage this room</h4>
+        <label for="inviteUsername" class="workspace-label">Username</label>
+        <input type="text" id="inviteUsername" class="room-panel-input" maxlength="64" placeholder="Enter username" autocomplete="off" />
+        <div class="workspace-create-actions">
+          <button type="button" class="room-panel-btn" id="inviteMember">Invite</button>
+          <button type="button" class="room-panel-btn workspace-secondary" id="removeMember">Remove</button>
+        </div>
+      </section>
+      <p id="roomPrivacyNote" class="workspace-hint" hidden>Private rooms are restricted to members. The site administrator can access them.</p>
     </div>
-  </div>
+    <div class="workspace-footer">
+      <a href="profile.html">Profile</a>
+      <a id="workspaceAdmin" href="admin.html" hidden>Admin</a>
+      <button id="workspaceLogout" type="button">Logout</button>
+    </div>
+  </aside>
 
   <!-- Create Poll Modal -->
   <div id="pollModal" class="modal hidden">
@@ -193,6 +226,6 @@
 
   <!-- App Scripts -->
   <script src="js/firebase-init.js?v=18"></script>
-  <script src="js/chat.js?v=19"></script>
+  <script src="js/rooms.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,61 @@
+/* Additive layout: preserve the existing message feed and composer. */
+[hidden] { display: none !important; }
+.workspace-rooms { padding: 16px 12px; }
+.workspace-label { display:block; font-size:12px; color:var(--text-muted); margin:0 0 7px; }
+.workspace-create-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.workspace-create-actions .room-panel-btn { margin:0; min-height:36px; }
+.workspace-secondary { background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-medium); }
+.workspace-secondary:hover { background:var(--bg-card-hover); }
+.workspace-room-section { margin-top:22px; }
+.workspace-room-section h4 { margin:0 0 8px; color:var(--text-muted); font-size:11px; letter-spacing:.04em; text-transform:uppercase; font-weight:600; }
+.workspace-section-heading { display:flex; justify-content:space-between; align-items:center; }
+.workspace-section-heading h4 { margin:0; }
+.workspace-icon { background:transparent; color:var(--text-muted); border:0; font-size:19px; cursor:pointer; padding:3px 9px; border-radius:6px; }
+.workspace-icon:hover { background:var(--bg-card-hover); color:var(--text-main); }
+.workspace-room-link { display:flex; align-items:center; gap:8px; width:100%; min-width:0; padding:9px 10px; text-decoration:none; color:var(--text-muted); background:transparent; border:none; border-radius:8px; font:inherit; text-align:left; cursor:pointer; }
+.workspace-room-link .room-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
+.workspace-room-link:hover { color:var(--text-main); background:var(--bg-card-hover); }
+.workspace-room-link.active { background:var(--primary-light); color:var(--text-main); font-weight:600; }
+.workspace-room-link .room-symbol { color:var(--accent); flex:none; }
+.workspace-invite { padding:9px; margin:4px 0; background:var(--bg-card); border-radius:8px; font-size:12px; word-break:break-word; }
+.workspace-invite .workspace-create-actions { margin-top:8px; }
+.workspace-invite button { margin:0; font-size:12px; }
+.workspace-status { margin-top:10px; font-size:12px; color:var(--text-muted); white-space:pre-wrap; overflow-wrap:anywhere; }
+.workspace-status:empty { display:none; }
+.workspace-hint { color:var(--text-muted); font-size:12px; line-height:1.5; margin:8px 4px; }
+.workspace-footer { display:flex; gap:12px; padding:14px 16px max(14px, env(safe-area-inset-bottom)); border-top:1px solid var(--border-subtle); align-items:center; flex-wrap:wrap; }
+.workspace-footer a, .workspace-footer button { color:var(--text-muted); font-size:12px; text-decoration:none; background:none; border:none; cursor:pointer; padding:4px; }
+.workspace-footer a:hover, .workspace-footer button:hover { color:var(--text-main); }
+.workspace-footer button { margin-left:auto; }
+.workspace-access { margin:auto; width:min(100%,420px); padding:24px; border:1px solid var(--border-medium); border-radius:14px; background:var(--bg-card); text-align:center; }
+.workspace-access h2 { font-size:20px; margin-bottom:8px; }
+.workspace-access p { color:var(--text-muted); font-size:14px; line-height:1.5; margin-bottom:16px; }
+.workspace-access a { display:inline-block; color:var(--accent); margin-top:10px; }
+.header-room-badge { min-width:0; flex-shrink:1; max-width:32%; overflow:hidden; }
+.header-room-badge .workspace-current-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.msg-row { min-width:0; }
+.msg { min-width:0; overflow-wrap:anywhere; }
+main#messages { min-height:0; }
+@media (min-width: 900px) {
+  body.chat-page { padding-left:260px; }
+  .room-panel { width:260px; max-width:none; height:100%; transform:none; box-shadow:none; z-index:25; }
+  .room-panel-overlay, .room-panel-header #closeRooms, .btn-room-drawer { display:none !important; }
+  .room-panel-header { min-height:56px; padding:16px 18px; }
+  .room-panel-header h3 { font-size:19px; letter-spacing:-.02em; }
+  #chatHeader { min-height:56px; padding:10px 24px; }
+  main#messages { padding:22px clamp(18px, 3vw, 48px); }
+  .composer-wrapper { padding-inline:clamp(0px, 2vw, 28px); }
+}
+@media (max-width: 899px) {
+  .room-panel { height:100dvh; }
+  #chatHeader { gap:6px; }
+  #chatHeader .header-user-chip { max-width:100px; }
+}
+@media (max-width: 420px) {
+  #chatHeader .header-user-chip strong { display:none; }
+  #chatHeader .header-user-chip { padding:2px; }
+  #chatHeader .online-pill { margin-left:auto; }
+  #chatHeader .header-room-badge { max-width:35%; }
+  #chatHeader .btn-header-logout { display:none; }
+  #chatHeader .btn-room-drawer { padding:6px; }
+}

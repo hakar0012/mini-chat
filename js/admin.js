@@ -5,6 +5,10 @@
   let allUsers = {};
   let bannedUsers = {};
   let allRooms = {};
+  let privateMeta = {};
+  let roomsLoaded = false;
+  let roomsLoading = false;
+  let actionRunning = false;
   let currentTab = 'users';
   let searchQuery = '';
 
@@ -17,8 +21,7 @@
       window.location.href = 'login.html';
       return;
     }
-    loadData();
-    loadRooms();
+    loadData().catch(err => alert('Could not load admin data: ' + err.message));
   });
 
   window.switchTab = function(tab) {
@@ -37,7 +40,8 @@
       if (roomTab) roomTab.classList.add('active');
       const roomPanel = document.getElementById('roomsPanel');
       if (roomPanel) roomPanel.classList.add('active');
-      renderRooms();
+      if (roomsLoaded) renderRooms();
+      else loadRooms();
     }
   };
 
@@ -55,7 +59,7 @@
   function updateStats() {
     const totalUsers = Object.keys(allUsers).length;
     const totalBanned = Object.keys(bannedUsers).filter(uid => bannedUsers[uid] === true).length;
-    const totalRooms = Object.keys(allRooms).length;
+    const totalRooms = new Set([...Object.keys(allRooms), ...Object.keys(privateMeta)]).size;
 
     const uEl = document.getElementById('statUsers');
     const bEl = document.getElementById('statBanned');
@@ -63,7 +67,7 @@
 
     if (uEl) uEl.textContent = totalUsers;
     if (bEl) bEl.textContent = totalBanned;
-    if (rEl) rEl.textContent = totalRooms;
+    if (rEl) rEl.textContent = roomsLoaded ? totalRooms : '—';
   }
 
   function renderUsers() {
@@ -114,27 +118,85 @@
     });
   }
 
+  async function reauthenticateAdmin() {
+    const user = auth.currentUser;
+    if (!user || user.uid !== ADMIN_UID || !user.email) throw new Error("Administrator session required.");
+    const dialog = document.getElementById("adminReauth");
+    const form = document.getElementById("adminReauthForm");
+    const input = document.getElementById("adminPassword");
+    const password = await new Promise(resolve => {
+      let submitted = false;
+      form.onsubmit = e => {
+        e.preventDefault();
+        submitted = true;
+        const value = input.value;
+        input.value = "";
+        dialog.close();
+        resolve(value);
+      };
+      dialog.onclose = () => { input.value = ""; if (!submitted) resolve(null); };
+      document.getElementById("cancelAdminReauth").onclick = () => dialog.close();
+      input.value = "";
+      dialog.showModal();
+      input.focus();
+    });
+    if (!password) return false;
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, password));
+    await user.getIdToken(true);
+    return true;
+  }
+
+  async function adminAction(action, path, value, target) {
+    if (actionRunning) return false;
+    actionRunning = true;
+    try {
+      if (!(await reauthenticateAdmin())) return false;
+      const key = db.ref("adminAudit").push().key;
+      const updates = {};
+      updates[path] = value;
+      updates["adminAudit/" + key] = {
+        actor: auth.currentUser.uid, action, target, ts: firebase.database.ServerValue.TIMESTAMP
+      };
+      await db.ref().update(updates);
+      return true;
+    } finally { actionRunning = false; }
+  }
+
   window.banUser = async function(uid) {
-    if (confirm("Ban this user? They will be instantly kicked out and blocked from logging in.")) {
-      await db.ref('bannedUsers/' + uid).set(true);
+    if (uid === ADMIN_UID || !confirm("Ban this user?")) return;
+    try {
+      if (!await adminAction("ban", "bannedUsers/" + uid, true, uid)) return;
       bannedUsers[uid] = true;
       updateStats();
       renderUsers();
-    }
+    } catch (err) { alert("Ban failed: " + err.message); }
   };
 
   window.unbanUser = async function(uid) {
-    await db.ref('bannedUsers/' + uid).remove();
-    delete bannedUsers[uid];
-    updateStats();
-    renderUsers();
+    if (uid === ADMIN_UID || !confirm("Unban this user?")) return;
+    try {
+      if (!await adminAction("unban", "bannedUsers/" + uid, null, uid)) return;
+      delete bannedUsers[uid];
+      updateStats();
+      renderUsers();
+    } catch (err) { alert("Unban failed: " + err.message); }
   };
 
   async function loadRooms() {
-    const roomsSnap = await db.ref('rooms').once('value');
-    allRooms = roomsSnap.val() || {};
-    updateStats();
-    if (currentTab === 'rooms') renderRooms();
+    if (roomsLoading) return;
+    roomsLoading = true;
+    try {
+      // This potentially large read is performed only when Rooms is opened.
+      const roomsSnap = await db.ref("rooms").once("value");
+      allRooms = roomsSnap.val() || {};
+      try {
+        privateMeta = (await db.ref("roomMeta").once("value")).val() || {};
+      } catch (_) { privateMeta = {}; }
+      roomsLoaded = true;
+      updateStats();
+      if (currentTab === "rooms") renderRooms();
+    } catch (err) { alert("Could not load rooms: " + err.message); }
+    finally { roomsLoading = false; }
   }
 
   function renderRooms() {
@@ -142,9 +204,9 @@
     if (!list) return;
     list.innerHTML = '';
     
-    let roomIds = Object.keys(allRooms);
+    let roomIds = [...new Set([...Object.keys(allRooms), ...Object.keys(privateMeta)])];
     if (searchQuery) {
-      roomIds = roomIds.filter(id => id.toLowerCase().includes(searchQuery));
+      roomIds = roomIds.filter(id => (privateMeta[id]?.name || id).toLowerCase().includes(searchQuery) || id.toLowerCase().includes(searchQuery));
     }
 
     if (roomIds.length === 0) {
@@ -153,12 +215,12 @@
     }
 
     roomIds.forEach(id => {
-      const msgCount = allRooms[id].messages ? Object.keys(allRooms[id].messages).length : 0;
+      const msgCount = allRooms[id]?.messages ? Object.keys(allRooms[id].messages).length : 0;
       const div = document.createElement('div');
       div.className = 'list-item';
       div.innerHTML = `
         <div class="item-info">
-          <h3># ${escapeHtml(id)}</h3>
+          <h3>${privateMeta[id] ? "🔒" : "#"} ${escapeHtml(privateMeta[id]?.name || id)}</h3>
           <p>${msgCount} messages</p>
         </div>
       `;
@@ -166,18 +228,26 @@
       button.className = 'btn-action btn-warning';
       button.textContent = 'Wipe Room';
       button.addEventListener('click', () => window.wipeRoom(id));
-      div.appendChild(button);
+      const actions = document.createElement("div");
+      const open = document.createElement("a");
+      open.className = "btn-action btn-success";
+      open.textContent = "Open";
+      open.href = "index.html?room=" + encodeURIComponent(id);
+      open.style.cssText = "display:inline-block;margin-right:8px;text-decoration:none;";
+      actions.append(open,button);
+      div.appendChild(actions);
       list.appendChild(div);
     });
   }
 
   window.wipeRoom = async function(roomId) {
-    if (confirm(`⚠️ WARNING: This will permanently delete ALL messages, reactions, and typing data in #${roomId}. Continue?`)) {
-      await db.ref('rooms/' + roomId).remove();
+    if (!confirm("Permanently delete messages and activity in this room? Private membership will remain.")) return;
+    try {
+      if (!await adminAction("wipeRoom", "rooms/" + roomId, null, roomId)) return;
       delete allRooms[roomId];
       updateStats();
       renderRooms();
-    }
+    } catch (err) { alert("Room wipe failed: " + err.message); }
   };
 
   if (searchInput) {
