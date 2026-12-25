@@ -59,3 +59,30 @@ main#messages { min-height:0; }
   #chatHeader .btn-header-logout { display:none; }
   #chatHeader .btn-room-drawer { padding:6px; }
 }
+
+/* Lean chat layout */
+#chatHeader { gap:10px; border-bottom:1px solid var(--border-subtle); }
+#chatHeader .header-room-badge { font-weight:650; max-width:40%; }
+#chatHeader .online-pill { font:inherit; font-size:12px; cursor:pointer; }
+.online-pill.disconnected .pulse-dot { background:var(--text-muted); animation:none; box-shadow:none; }
+#chatHeader .header-user-chip { cursor:pointer; }
+.workspace-room-link { padding:9px 11px; border-radius:7px; }
+.workspace-room-section { margin-bottom:14px; }
+.workspace-footer { gap:14px; }
+#chatForm { gap:8px; }
+#chatForm #textInput { min-width:0; border-radius:12px; padding-right:44px; }
+#chatForm #sendBtn { min-width:68px; border-radius:10px; }
+#chatForm .btn-attach { flex:none; min-width:38px; border-radius:10px; }
+.archive-banner { padding:12px 16px; border:1px solid var(--border-subtle); border-radius:10px; color:var(--text-muted); text-align:center; font-size:13px; margin:8px; }
+.archived-poll { border-left:2px solid var(--border-medium); padding:6px 12px; }
+.archived-poll ul { margin:6px 0; padding-left:18px; }
+button.reaction-pill { font:inherit; font-size:12px; cursor:pointer; }
+button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(max-width: 560px) {
+  #chatHeader { gap:6px; }
+  #chatHeader .header-user-chip strong { display:none; }
+  #chatHeader .header-user-chip { padding:2px; }
+  #chatHeader .header-room-badge { max-width:36%; }
+  #chatForm #sendBtn { min-width:54px; }
+  #chatForm .btn-attach { min-width:32px; }
+}

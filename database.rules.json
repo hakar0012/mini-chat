@@ -3,16 +3,14 @@
     ".read": false,
     ".write": false,
     "rooms": {
-      ".read": "auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03'",
       "$roomId": {
-        ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member'))))",
-        ".write": "(auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' && auth.token.auth_time * 1000 >= now - 300000) && !newData.exists()",
+        ".write": "!$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/) && ((auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' && auth.token.auth_time * 1000 >= now - 300000) && !newData.exists())",
         "messages": {
           ".indexOn": [
             "ts"
           ],
           "$messageId": {
-            ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('name').val() === root.child('users').child(auth.uid).child('name').val() && newData.child('avatarType').val() === root.child('users').child(auth.uid).child('avatarType').val() && newData.child('avatarValue').val() === root.child('users').child(auth.uid).child('avatarValue').val()) || (!newData.exists() && (data.child('uid').val() === auth.uid || (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' && auth.token.auth_time * 1000 >= now - 300000) || ($roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) && root.child('roomMeta').child($roomId).child('owner').val() === auth.uid))))",
+            ".write": "!$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/) && ((auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && ((!data.exists() && !newData.hasChild('isPoll') && !newData.hasChild('poll') && newData.child('uid').val() === auth.uid && newData.child('name').val() === root.child('users').child(auth.uid).child('name').val() && newData.child('avatarType').val() === root.child('users').child(auth.uid).child('avatarType').val() && newData.child('avatarValue').val() === root.child('users').child(auth.uid).child('avatarValue').val()) || (!newData.exists() && (data.child('uid').val() === auth.uid || (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' && auth.token.auth_time * 1000 >= now - 300000) || ($roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) && root.child('roomMeta').child($roomId).child('owner').val() === auth.uid)))))",
             ".validate": "newData.hasChildren(['uid','name','avatarType','avatarValue','text','ts']) && (newData.child('isPoll').val() === true ? newData.hasChild('poll') : (!newData.hasChild('poll') && newData.child('text').isString() && newData.child('text').val().length > 0)) && ((!newData.hasChild('replyToId') && !newData.hasChild('replyToName') && !newData.hasChild('replyToText')) || newData.hasChildren(['replyToId', 'replyToName', 'replyToText']))",
             "uid": {
               ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
@@ -27,11 +25,11 @@
               ".validate": "newData.isString() && (newData.parent().child('avatarType').val() === 'initials' ? newData.val().matches(/^#[0-9a-fA-F]{6}$/) : newData.val().length > 0 && newData.val().length <= 32)"
             },
             "text": {
-              ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && data.parent().child('uid').val() === auth.uid",
+              ".write": "!$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/) && ((auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && data.parent().child('uid').val() === auth.uid)",
               ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 4096"
             },
             "edited": {
-              ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && data.parent().child('uid').val() === auth.uid",
+              ".write": "!$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/) && ((auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && data.parent().child('uid').val() === auth.uid)",
               ".validate": "newData.val() === true"
             },
             "ts": {
@@ -66,31 +64,29 @@
             },
             "$other": {
               ".validate": false
-            }
-          }
+            },
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member'))))"
+          },
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && query.orderByChild === 'ts' && query.limitToLast != null && query.limitToLast > 0 && query.limitToLast <= 26"
         },
         "typing": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && !$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/)",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))))",
-            ".validate": "newData.val() === true"
+            "$connectionId": {
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/) && (auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member'))))))",
+              ".validate": "$connectionId.matches(/^[A-Za-z0-9_-]{20}$/) && newData.val() === true"
+            }
           }
         },
         "reactions": {
           "$messageId": {
             "$emoji": {
               "$uid": {
-                ".write": "auth != null && auth.uid === $uid && (!newData.exists() || ((auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && root.child('rooms').child($roomId).child('messages').child($messageId).exists()))",
+                ".write": "!$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/) && (auth != null && auth.uid === $uid && (!newData.exists() || ((auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && root.child('rooms').child($roomId).child('messages').child($messageId).exists())))",
                 ".validate": "newData.val() === true && ($emoji === '👍' || $emoji === '❤️' || $emoji === '😂' || $emoji === '🔥' || $emoji === '😮' || $emoji === '😢')"
               }
-            }
-          }
-        },
-        "pollVotes": {
-          "$messageId": {
-            "$uid": {
-              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))))",
-              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 9 && root.child('rooms').child($roomId).child('messages').child($messageId).child('isPoll').val() === true && root.child('rooms').child($roomId).child('messages').child($messageId).child('poll').child('options').child(newData.val() + '').isString()"
-            }
+            },
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03' || !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) || (root.child('roomMeta').child($roomId).exists() && (root.child('roomMeta').child($roomId).child('owner').val() === auth.uid || root.child('roomMemberships').child(auth.uid).child($roomId).child('state').val() === 'member')))) && !$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/)"
           }
         }
       }
@@ -136,7 +132,7 @@
       }
     },
     "users": {
-      ".read": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true",
+      ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true) && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03'",
       "$uid": {
         ".write": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && auth.uid === $uid && newData.exists()",
         ".validate": "newData.hasChildren(['name','avatarType','avatarValue'])",
@@ -157,11 +153,11 @@
         },
         "$other": {
           ".validate": false
-        }
+        },
+        ".read": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true"
       }
     },
     "usernames": {
-      ".read": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true",
       "$username": {
         ".write": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && (!data.exists() || data.child('uid').val() === auth.uid) && (newData.exists() ? (newData.parent().parent().child('users').child(auth.uid).child('name').isString() && newData.parent().parent().child('users').child(auth.uid).child('name').val().toLowerCase() === $username) : (!newData.parent().parent().child('users').child(auth.uid).child('name').isString() || newData.parent().parent().child('users').child(auth.uid).child('name').val().toLowerCase() !== $username))",
         ".validate": "newData.hasChildren(['uid']) && $username.length > 0 && $username.length <= 64 && $username === $username.toLowerCase()",
@@ -170,14 +166,17 @@
         },
         "$other": {
           ".validate": false
-        }
+        },
+        ".read": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true"
       }
     },
     "presence": {
       ".read": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true",
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true))",
-        ".validate": "newData.val() === true"
+        "$connectionId": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true))",
+          ".validate": "$connectionId.matches(/^[A-Za-z0-9_-]{20}$/) && newData.val() === true"
+        }
       }
     },
     "bannedUsers": {
@@ -208,6 +207,13 @@
         "$other": {
           ".validate": false
         }
+      }
+    },
+    "publicRooms": {
+      ".read": "auth != null && auth.uid === 'Gzw028WXugRIWJyBJ8xYqKypAu03'",
+      "$roomId": {
+        ".write": "auth != null && auth.provider !== 'anonymous' && root.child('bannedUsers').child(auth.uid).val() !== true && !$roomId.matches(/^[gG][lL][oO][bB][aA][lL]$/) && !$roomId.matches(/^private_[A-Za-z0-9_-]{20}$/) && $roomId.length <= 80 && newData.val() === true",
+        ".validate": "newData.val() === true"
       }
     }
   }
