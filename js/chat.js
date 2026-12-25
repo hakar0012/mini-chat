@@ -592,10 +592,15 @@
     return el;
   }
 
+  function messageDate(ts) {
+    if (typeof ts !== "number" || !Number.isFinite(ts)) return null;
+    const date = new Date(ts);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
   function timeLabel(ts) {
-    if (!ts) ts = Date.now();
-    const d = new Date(ts);
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const date = messageDate(ts);
+    return date ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Unknown time";
   }
 
   // =======================================================
@@ -876,11 +881,46 @@
   // =======================================================
   // MESSAGE RENDERING & FEED
   // =======================================================
+  // Keep one calendar-date separator before each group of messages from the same local day.
+  function followingMessageRow(row) {
+    let next = row.nextElementSibling;
+    if (next?.classList.contains("date-separator")) next = next.nextElementSibling;
+    return next?.classList.contains("msg-row") ? next : null;
+  }
+
+  function syncDateSeparator(row) {
+    if (!row) return;
+    const before = row.previousElementSibling;
+    const separator = before?.classList.contains("date-separator") ? before : null;
+    const previousRow = separator ? separator.previousElementSibling : before;
+    const sameDay = previousRow?.classList.contains("msg-row") &&
+      previousRow.dataset.messageDay === row.dataset.messageDay;
+
+    if (sameDay) {
+      separator?.remove();
+      return;
+    }
+
+    if (separator) {
+      separator.textContent = row.dataset.messageDate;
+    } else {
+      const label = document.createElement("div");
+      label.className = "date-separator";
+      label.textContent = row.dataset.messageDate;
+      messagesEl.insertBefore(label, row);
+    }
+  }
+
   function renderMessage(data, msgId) {
     const row = document.createElement("div");
     const isMine = data.uid === myUid;
     row.className = "msg-row" + (isMine ? " mine" : "");
     row.id = "msg-" + msgId;
+    const date = messageDate(data.ts);
+    row.dataset.messageDay = date ? date.toDateString() : "unknown";
+    row.dataset.messageDate = date ? date.toLocaleDateString([], {
+      weekday: "long", year: "numeric", month: "short", day: "numeric"
+    }) : "Date unavailable";
 
     const avatar = createAvatarEl(data.avatarType, data.avatarValue, data.name, data.uid);
 
@@ -1033,9 +1073,12 @@
 
     if (prepend) {
       messagesEl.insertBefore(row, messagesEl.firstChild);
+      syncDateSeparator(row);
+      syncDateSeparator(followingMessageRow(row));
     } else {
       const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
       messagesEl.appendChild(row);
+      syncDateSeparator(row);
       const isMine = data.uid === myUid;
       
       if (nearBottom || isMine) {
@@ -2185,14 +2228,24 @@
       const newRow = renderMessage(s.val(), s.key);
       cacheProfile(s.val());
       messagesCache[s.key] = s.val();
-      if (oldEl) oldEl.replaceWith(newRow);
+      if (oldEl) {
+        oldEl.replaceWith(newRow);
+        syncDateSeparator(newRow);
+        syncDateSeparator(followingMessageRow(newRow));
+      }
       updateOnlineUI();
     });
     
     // Message Deletions
     messagesRef.on("child_removed", (s) => {
       const el = document.getElementById("msg-" + s.key);
-      if (el) el.remove();
+      if (el) {
+        const nextRow = followingMessageRow(el);
+        const before = el.previousElementSibling;
+        if (before?.classList.contains("date-separator")) before.remove();
+        el.remove();
+        syncDateSeparator(nextRow);
+      }
       delete messagesCache[s.key];
       checkEmptyState();
     });
