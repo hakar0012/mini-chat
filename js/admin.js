@@ -186,11 +186,11 @@
     if (roomsLoading) return;
     roomsLoading = true;
     try {
-      // This potentially large read is performed only when Rooms is opened.
-      const roomsSnap = await db.ref("rooms").once("value");
-      allRooms = roomsSnap.val() || {};
+      // Registry only: never download chat history for the directory.
+      const roomsSnap = await db.ref("publicRooms").orderByKey().limitToFirst(100).once("value");
+      allRooms = {...(roomsSnap.val() || {}), global:true, general:true};
       try {
-        privateMeta = (await db.ref("roomMeta").once("value")).val() || {};
+        privateMeta = (await db.ref("roomMeta").orderByKey().limitToFirst(100).once("value")).val() || {};
       } catch (_) { privateMeta = {}; }
       roomsLoaded = true;
       updateStats();
@@ -215,13 +215,13 @@
     }
 
     roomIds.forEach(id => {
-      const msgCount = allRooms[id]?.messages ? Object.keys(allRooms[id].messages).length : 0;
+      const kind = id.toLowerCase() === "global" ? "Archived · read-only" : privateMeta[id] ? "Private room" : "Public room";
       const div = document.createElement('div');
       div.className = 'list-item';
       div.innerHTML = `
         <div class="item-info">
           <h3>${privateMeta[id] ? "🔒" : "#"} ${escapeHtml(privateMeta[id]?.name || id)}</h3>
-          <p>${msgCount} messages</p>
+          <p>${kind}</p>
         </div>
       `;
       const button = document.createElement('button');
@@ -234,17 +234,19 @@
       open.textContent = "Open";
       open.href = "index.html?room=" + encodeURIComponent(id);
       open.style.cssText = "display:inline-block;margin-right:8px;text-decoration:none;";
-      actions.append(open,button);
+      actions.append(open);
+      if (id.toLowerCase() !== "global") actions.append(button);
       div.appendChild(actions);
       list.appendChild(div);
     });
   }
 
   window.wipeRoom = async function(roomId) {
+    if (roomId.toLowerCase() === "global") return;
     if (!confirm("Permanently delete messages and activity in this room? Private membership will remain.")) return;
     try {
       if (!await adminAction("wipeRoom", "rooms/" + roomId, null, roomId)) return;
-      delete allRooms[roomId];
+      // Preserve room registry and private memberships.
       updateStats();
       renderRooms();
     } catch (err) { alert("Room wipe failed: " + err.message); }

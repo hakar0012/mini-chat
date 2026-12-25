@@ -24,7 +24,7 @@
   }
   $("closeRooms").addEventListener("click", closeRooms);
   $("roomPanelOverlay").addEventListener("click", closeRooms);
-  $("workspaceLogout").addEventListener("click", () => auth.signOut().then(() => location.replace("login.html")));
+  $("workspaceLogout").addEventListener("click", () => window.chatLogout ? window.chatLogout() : auth.signOut().then(() => location.replace("login.html")));
 
   function roomLink(list, id, title, symbol) {
     const anchor = document.createElement("a");
@@ -49,8 +49,8 @@
       const data = JSON.parse(localStorage.getItem("chat_rooms") || "[]");
       if (Array.isArray(data)) recent = data;
     } catch (_) {}
-    const ids = [...new Set([...(privateId(room) ? [] : [room]), ...recent, "general", "global"])]
-      .filter(id => safeKey(id) && !privateId(id)).slice(0, 17);
+    const ids = [...new Set([...(privateId(room) ? [] : [room]), ...recent, "general"])]
+      .filter(id => safeKey(id) && !privateId(id) && id.toLowerCase() !== 'global').slice(0, 17);
     $("publicRoomList").replaceChildren();
     ids.forEach(id => roomLink($("publicRoomList"), id, id, "#"));
   }
@@ -141,8 +141,8 @@
   $("roomCreateForm").addEventListener("submit", e => {
     e.preventDefault();
     const key = $("newRoomInput").value.trim().toLowerCase().replace(/\s+/g, "-");
-    if (!safeKey(key) || privateId(key)) {
-      status("Choose a valid public room name. Avoid Firebase path characters.");
+    if (!safeKey(key) || privateId(key) || key === 'global') {
+      status("Choose a valid public room name (Global is archived).");
       return;
     }
     go(key);
@@ -204,7 +204,7 @@
     box.className = "workspace-access";
     const heading = document.createElement("h2"); heading.textContent = title;
     const text = document.createElement("p"); text.textContent = body;
-    const back = document.createElement("a"); back.href="index.html?room=general"; back.textContent="Back to general";
+    const back = document.createElement("a"); back.href="index.html?room=general"; back.textContent="Back to General";
     box.append(heading,text);
     if (invited) box.appendChild(actionButton("Accept invitation", () => respondInvite(room, true)));
     box.appendChild(back);
@@ -235,7 +235,7 @@
       observer.observe($("chatHeader"),{childList:true,subtree:true});
     }
     const script = document.createElement("script");
-    script.src = "js/chat.js?v=19";
+    script.src = "js/chat.js?v=20";
     script.onerror = () => showAccess("Chat unavailable", "The chat script could not be loaded. Refresh to try again.");
     document.body.appendChild(script);
   }
@@ -248,6 +248,12 @@
     $("workspaceAdmin").hidden = !isAdmin();
     if (!privateId(room)) {
       loadChat();
+      if (room.toLowerCase() !== "global") {
+        const key = "registered-room:" + user.uid + ":" + room;
+        try {
+          if (!sessionStorage.getItem(key)) db.ref("publicRooms/" + room).set(true).then(() => sessionStorage.setItem(key, "1")).catch(() => {});
+        } catch (_) {}
+      }
       await refreshDirectory();
       return;
     }
